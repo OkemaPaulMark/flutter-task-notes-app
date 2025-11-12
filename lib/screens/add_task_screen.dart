@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../database/database_helper.dart';
+import '../models/task_item.dart';
 
 class AddTaskScreen extends StatefulWidget {
   const AddTaskScreen({super.key});
@@ -12,6 +14,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
   String _selectedPriority = 'Medium';
+  final DatabaseHelper _databaseHelper = DatabaseHelper();
 
   @override
   Widget build(BuildContext context) {
@@ -120,11 +123,14 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
               ),
               const SizedBox(height: 40),
               ElevatedButton(
-                onPressed: () {
+                onPressed: () async {
                   if (_formKey.currentState!.validate()) {
-                    print('Task: ${_titleController.text}');
-                    print('Description: ${_descriptionController.text}');
-                    print('Priority: $_selectedPriority');
+                    final task = TaskItem(
+                      title: _titleController.text,
+                      description: _descriptionController.text,
+                      priority: _selectedPriority,
+                    );
+                    await _databaseHelper.insertTask(task);
                     Navigator.pop(context);
                   }
                 },
